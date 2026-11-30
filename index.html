@@ -255,6 +255,67 @@
     padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 800;
     box-shadow: 0 12px 30px rgba(0,0,0,0.75); transition: opacity 0.3s;
   }
+
+  /* PRO DROPDOWN & RESPONSIVE GRID OVERFLOW FIX */
+  .tools-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)) !important;
+  }
+  .tools-grid > div {
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+  .tools-grid > div > div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+  .tools-grid > div > div[style*="grid-template-columns:1fr auto auto"] {
+    grid-template-columns: minmax(0, 1fr) auto auto !important;
+  }
+  input[type="text"], textarea, select {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  select {
+    width: 100%;
+    height: 38px;
+    padding: 0 28px 0 11px !important;
+    font-size: 11.5px !important;
+    line-height: 36px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23f5c542' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    background-size: 12px 12px;
+    cursor: pointer;
+  }
+  .toolbar {
+    width: 100%;
+    min-width: 0;
+  }
+  .toolbar input[type="text"] {
+    flex: 1 1 160px;
+    height: 38px;
+  }
+  .toolbar select {
+    flex: 0 1 155px;
+    width: auto;
+    min-width: 120px;
+    max-width: 100%;
+  }
+  @media (max-width: 540px) {
+    .tools-grid > div > div[style*="grid-template-columns:1fr 1fr"] {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    .toolbar select {
+      flex: 1 1 130px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -528,6 +589,44 @@
         <div id="currentAnnPreview" style="margin-top:8px;font-size:11px;color:var(--emerald);"></div>
       </div>
 
+      <!-- MAINTENANCE MODE CONTROL -->
+      <div style="background:rgba(255,55,95,0.05);border:1px solid rgba(255,55,95,0.35);border-radius:18px;padding:15px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="font-size:14px;color:var(--danger);margin:0;">🚧 Maintenance Mode</h3>
+          <span id="maintStatusPill" class="pill p-off">OFF</span>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">Lock the app with a maintenance screen while you push updates (`admin_config/maintenance`).</p>
+        <input type="text" id="maintTitle" placeholder="Title (e.g. Scheduled Maintenance)" style="width:100%;margin-bottom:8px;">
+        <textarea id="maintMsg" rows="2" placeholder="Message (e.g. Upgrading servers, back in 10 mins!)" style="width:100%;margin-bottom:8px;resize:vertical;"></textarea>
+        <input type="text" id="maintEta" placeholder="ETA (optional, e.g. Back at 9:00 PM)" style="width:100%;margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-sm danger" style="padding:10px;" onclick="setMaintenanceMode(true)">🚧 ENABLE LOCK</button>
+          <button class="btn-sm emerald" style="padding:10px;" onclick="setMaintenanceMode(false)">✅ DISABLE (LIVE)</button>
+        </div>
+      </div>
+
+      <!-- FORCE UPDATE NOTICE CONTROL -->
+      <div style="background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.35);border-radius:18px;padding:15px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="font-size:14px;color:var(--cyan);margin:0;">🚀 Force Update Notice</h3>
+          <span id="updateStatusPill" class="pill p-off">OFF</span>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">Show an update popup to users on older versions (`admin_config/force_update`).</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <input type="text" id="updVersion" placeholder="Version (e.g. v9.5)">
+          <select id="updRequired">
+            <option value="false">Optional (Dismissible)</option>
+            <option value="true">🔒 Strict Force Update</option>
+          </select>
+        </div>
+        <textarea id="updNotes" rows="2" placeholder="What's new? (e.g. New Anime Themes & Faster Scoring)" style="width:100%;margin-bottom:8px;resize:vertical;"></textarea>
+        <input type="text" id="updUrl" placeholder="Update / Download URL (optional, defaults to reload)" style="width:100%;margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-sm cyan" style="padding:10px;" onclick="publishForceUpdate()">🚀 PUSH UPDATE</button>
+          <button class="btn-sm danger" style="padding:10px;" onclick="clearForceUpdate()">✕ TURN OFF</button>
+        </div>
+      </div>
+
       <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:18px;padding:15px;">
         <h3 style="font-size:14px;color:var(--cyan);margin-bottom:8px;">🛠️ Database Maintenance</h3>
         <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Keep Firebase Realtime Database fast and free of corrupted or expired records.</p>
@@ -797,6 +896,39 @@
       } else {
         prev.textContent = 'No active global announcement / promo ad.';
       }
+    });
+
+    // 7. Maintenance Mode Sync
+    db.ref('admin_config/maintenance').on('value', snap => {
+      const m = snap.val() || {};
+      const pill = document.getElementById('maintStatusPill');
+      if (m.enabled) {
+        pill.className = 'pill p-ban';
+        pill.textContent = '🚧 ACTIVE';
+      } else {
+        pill.className = 'pill p-on';
+        pill.textContent = '● LIVE (OFF)';
+      }
+      if (!document.getElementById('maintTitle').value && m.title) document.getElementById('maintTitle').value = m.title;
+      if (!document.getElementById('maintMsg').value && m.message) document.getElementById('maintMsg').value = m.message;
+      if (!document.getElementById('maintEta').value && m.eta) document.getElementById('maintEta').value = m.eta;
+    });
+
+    // 8. Force Update Sync
+    db.ref('admin_config/force_update').on('value', snap => {
+      const u = snap.val() || {};
+      const pill = document.getElementById('updateStatusPill');
+      if (u.enabled) {
+        pill.className = u.required ? 'pill p-ban' : 'pill p-type';
+        pill.textContent = (u.required ? '🔒 FORCE ' : '🚀 ') + (u.version || 'ON');
+      } else {
+        pill.className = 'pill p-off';
+        pill.textContent = 'OFF';
+      }
+      if (!document.getElementById('updVersion').value && u.version) document.getElementById('updVersion').value = u.version;
+      if (!document.getElementById('updNotes').value && u.notes) document.getElementById('updNotes').value = u.notes;
+      if (!document.getElementById('updUrl').value && u.url) document.getElementById('updUrl').value = u.url;
+      if (u.required !== undefined) document.getElementById('updRequired').value = String(!!u.required);
     });
   }
 
@@ -1212,6 +1344,47 @@
       updateAdminAnnLivePreview();
       showToast('🧹 Announcement / Ad cleared');
       addAudit('Cleared global announcement');
+    });
+  }
+
+  function setMaintenanceMode(enable) {
+    const title = document.getElementById('maintTitle').value.trim() || 'Scheduled Maintenance';
+    const message = document.getElementById('maintMsg').value.trim() || 'CRIC CLASH is currently being upgraded. Please check back shortly!';
+    const eta = document.getElementById('maintEta').value.trim();
+    db.ref('admin_config/maintenance').set({
+      enabled: !!enable,
+      title,
+      message,
+      eta,
+      updatedAt: Date.now()
+    }).then(() => {
+      showToast(enable ? '🚧 Maintenance Mode ENABLED!' : '✅ Maintenance Mode DISABLED (App Live)');
+      addAudit(enable ? `Enabled Maintenance Mode (${title})` : 'Disabled Maintenance Mode');
+    }).catch(err => showToast('⚠️ Failed: ' + err.message));
+  }
+
+  function publishForceUpdate() {
+    const version = document.getElementById('updVersion').value.trim() || 'v9.5';
+    const required = document.getElementById('updRequired').value === 'true';
+    const notes = document.getElementById('updNotes').value.trim() || 'New features, anime themes, and performance upgrades are ready!';
+    const url = document.getElementById('updUrl').value.trim();
+    db.ref('admin_config/force_update').set({
+      enabled: true,
+      version,
+      required,
+      notes,
+      url,
+      updatedAt: Date.now()
+    }).then(() => {
+      showToast(`🚀 Update Notice (${version}) Published!`);
+      addAudit(`Published ${required ? 'Strict Force' : 'Optional'} Update Notice: ${version}`);
+    }).catch(err => showToast('⚠️ Failed: ' + err.message));
+  }
+
+  function clearForceUpdate() {
+    db.ref('admin_config/force_update').set({ enabled: false, updatedAt: Date.now() }).then(() => {
+      showToast('🧹 Force Update Notice turned OFF');
+      addAudit('Disabled Force Update Notice');
     });
   }
 
