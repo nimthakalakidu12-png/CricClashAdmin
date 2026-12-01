@@ -613,7 +613,7 @@
         </div>
         <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">Show an update popup to users on older versions (`admin_config/force_update`).</p>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <input type="text" id="updVersion" placeholder="Version (e.g. v9.5)">
+          <input type="text" id="updVersion" placeholder="Version (e.g. v13.1)">
           <select id="updRequired">
             <option value="false">Optional (Dismissible)</option>
             <option value="true">🔒 Strict Force Update</option>
@@ -1364,7 +1364,7 @@
   }
 
   function publishForceUpdate() {
-    const version = document.getElementById('updVersion').value.trim() || 'v9.5';
+    const version = document.getElementById('updVersion').value.trim() || 'v13.1';
     const required = document.getElementById('updRequired').value === 'true';
     const notes = document.getElementById('updNotes').value.trim() || 'New features, anime themes, and performance upgrades are ready!';
     const url = document.getElementById('updUrl').value.trim();
